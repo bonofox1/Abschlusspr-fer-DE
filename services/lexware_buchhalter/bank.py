@@ -240,6 +240,8 @@ def read_statements(path: Path) -> list[Statement]:
         raise validation_error("Datei größer als 50 MB")
     text = _decode(raw)
     stripped = text.lstrip()
+    if not stripped:
+        return [Statement(account=_iban_from_name(path.name), transactions=[], source="leer")]
     if stripped.startswith("<"):
         result = parse_camt(text)
     elif re.search(r"^:20:", text, re.M) and re.search(r"^:61:", text, re.M):
@@ -422,7 +424,12 @@ class Bank:
         files = sorted(str(p) for p in folder.glob("*.csv"))
         statements = []
         for f in files:
-            for st in read_statements(Path(f)):
+            try:
+                found = read_statements(Path(f))
+            except (ValueError, ServiceError) as exc:
+                statements.append({"csv": f, "error": str(getattr(exc, "message", exc))})
+                continue
+            for st in found:
                 statements.append(st.summary() | {"csv": f, "mt940": f[:-4] + ".sta" if Path(f[:-4] + ".sta").is_file() else None})
         return {"folder": str(folder), "accounts": statements, "log": proc.stdout[-1500:],
                 "note": "Vivid liefert nur die letzten 90 Tage. Vorgemerkte Kartenzahlungen sind nicht enthalten."}

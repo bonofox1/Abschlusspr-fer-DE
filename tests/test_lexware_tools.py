@@ -282,6 +282,13 @@ class BankTests(unittest.TestCase):
         self.assertIn("Fruehstueck", back.transactions[1].purpose)
         self.assertEqual(back.closing, Decimal("987.50"))
 
+    def test_empty_export_is_an_empty_statement(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Vivid_RRF_UG_LU788150000000012213_20261203.csv"
+            path.write_bytes(b"\xef\xbb\xbf")
+            [st] = bank.read_statements(path)
+            self.assertEqual((st.account, st.transactions), ("LU788150000000012213", []))
+
     def test_camt_and_sign_column(self) -> None:
         camt = """<?xml version="1.0"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt>
         <Acct><Id><IBAN>DE111</IBAN></Id></Acct>
