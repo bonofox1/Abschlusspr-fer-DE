@@ -321,12 +321,15 @@ class SearchTests(unittest.TestCase):
             z.writestr("1-qonto-invoice-1.pdf", b"%PDF qonto")
         lines = [{"document_uid": "19712009", "source_package": "Belege\\Belege-2025.zip", "source_archive_entry": "1-qonto-invoice-1.pdf",
                   "csv_fields": {"Firma/Portal": "Qonto (Olinda SAS)", "Dokumentennummer": "10-25-1", "Bruttobetrag": "23,00",
-                                 "Dokumentendatum": "25.10.2025", "Dokumententyp": "INCOMING_INVOICE"}},
+                                 "Dokumentendatum": "25.10.2025", "Dokumententyp": "INCOMING_INVOICE"},
+                  "review_flags": "Belegdatum liegt in der Zukunft"},
                  {"document_uid": "2", "source_package": "Belege\\fehlt.zip", "source_archive_entry": "x.pdf",
                   "fields": {"company_name": "GMX", "gross_amount": "9,99", "document_date": "2025-01-05"}}]
         (root / INDEX_NAME).write_text("\n".join(json.dumps(x) for x in lines) + "\nkaputt\n", encoding="utf-8")
         gmi = GmiArchive(root, self.base / "out")
-        self.assertEqual(gmi.search({"query": "qonto"})["count"], 1)
+        found = gmi.search({"query": "qonto"})
+        self.assertEqual(found["count"], 1)
+        self.assertEqual(found["results"][0]["flags"], "Belegdatum liegt in der Zukunft")
         res = gmi.search({"amount": 9.99, "date_from": "2025-01-01", "date_to": "2025-01-31"})
         self.assertEqual([r["uid"] for r in res["results"]], ["2"])
         self.assertEqual(res["results"][0]["gross"], "9.99")

@@ -62,10 +62,12 @@ def compact(record: dict[str, object]) -> dict[str, object] | None:
     gross = _amount(fields.get("gross_amount") or csv.get("Bruttobetrag"))
     doc_type = csv.get("Dokumententyp") or fields.get("document_type") or ""
     note = " ".join(str(csv.get(k) or "") for k in ("Notiz", "Tags", "Bestellnummer", "Kreditornummer")).strip()
+    flags = record.get("review_flags")
+    flags = "; ".join(str(f) for f in flags) if isinstance(flags, list) else str(flags or "")
     return {"uid": uid, "supplier": str(supplier), "number": str(number), "date": day, "gross": gross,
             "currency": str(fields.get("currency") or "EUR"), "type": str(doc_type),
             "package": str(record.get("source_package") or ""), "entry": str(record.get("source_archive_entry") or ""),
-            "bytes": record.get("source_entry_bytes"), "note": note,
+            "bytes": record.get("source_entry_bytes"), "note": note, "flags": flags,
             "_text": " ".join([str(supplier), str(number), str(record.get("source_archive_entry") or ""), note]).lower()}
 
 
