@@ -325,6 +325,8 @@ def reconcile(bank: list[Txn], lexware: list[dict[str, object]], account: int, t
     used = [False] * len(lx)
     missing, matched = [], 0
     for t in sorted(bank, key=lambda x: x.day):
+        if t.amount == 0:  # card checks and reversals with 0,00 EUR never get a booking
+            continue
         best, best_gap = None, None
         for i, item in enumerate(lx):
             if used[i] or item["amount"] != t.amount.quantize(Decimal("0.01")):

@@ -304,7 +304,8 @@ class BankTests(unittest.TestCase):
         self.assertEqual([t.amount for t in sh.transactions], [Decimal("-50.00"), Decimal("20.00")])
 
     def test_reconcile(self) -> None:
-        txs = [bank.Txn(date(2025, 3, 3), Decimal("-119.00"), name="Otto"), bank.Txn(date(2025, 3, 9), Decimal("50.00"))]
+        txs = [bank.Txn(date(2025, 3, 3), Decimal("-119.00"), name="Otto"), bank.Txn(date(2025, 3, 9), Decimal("50.00")),
+               bank.Txn(date(2025, 3, 9), Decimal("0.00"), name="Kartenprüfung")]
         lexware = [{"debit_account": 4930, "credit_account": 1200, "net_amount": 100.0, "tax_amount": 19.0, "document_date": "2025-03-01"},
                    {"debit_account": 1200, "credit_account": 8400, "net_amount": 10.0, "tax_amount": 0, "document_date": "2025-03-20"}]
         res = bank.reconcile(txs, lexware, 1200, 5)
